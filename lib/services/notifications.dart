@@ -1,0 +1,104 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+/// 앱 카드와 기기 알림에서 같은 문구를 사용한다. 줄바꿈은 Figma 기준이다.
+enum Notice {
+  consultation('진료 잘 받으셨나요?\n처방전을 확인해 주세요', 'notice_consultation'),
+  pharmacy('약 조제가 완료되었어요!\n약국으로 방문해주세요.', 'notice_pharmacy');
+
+  const Notice(this.message, this.icon);
+  final String message, icon;
+}
+
+/// 실제 OS 알림을 사용한다. 앱 종료 후 알림을 탭한 경우도 구분한다.
+class ClinicNotifications {
+  final plugin = FlutterLocalNotificationsPlugin();
+  bool ready = false;
+  // 같은 알림 ID를 재사용하더라도 이전 테스트에서 늦게 도착한 탭은 무시한다.
+  String? _activePayload;
+
+  Future<void> clear(Notice notice) async {
+    _activePayload = null;
+    if (!ready) return;
+    try {
+      await plugin.cancel(notice.index);
+    } catch (e) {
+      debugPrint('기기 알림 정리 실패 $e');
+    }
+  }
+
+  Future<Notice?> initialize(ValueChanged<Notice> onTap) async {
+    if (kIsWeb ||
+        ![
+          TargetPlatform.android,
+          TargetPlatform.iOS,
+        ].contains(defaultTargetPlatform)) {
+      return null;
+    }
+    const settings = InitializationSettings(
+      android: AndroidInitializationSettings('ic_clinic_notice'),
+      iOS: DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestSoundPermission: false,
+        requestBadgePermission: false,
+      ),
+    );
+    ready =
+        await plugin.initialize(
+          settings,
+          onDidReceiveNotificationResponse: (r) {
+            if (r.payload != _activePayload) return;
+            final notice = parse(r.payload);
+            if (notice != null) onTap(notice);
+          },
+        ) ??
+        false;
+    final launch = await plugin.getNotificationAppLaunchDetails();
+    return launch?.didNotificationLaunchApp == true
+        ? parse(launch?.notificationResponse?.payload)
+        : null;
+  }
+
+  Notice? parse(String? payload) => Notice.values
+      .where((n) => n.name == payload?.split(':').first)
+      .firstOrNull;
+  Future<void> requestPermission() async {
+    if (!ready) return;
+    await plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.requestNotificationsPermission();
+    await plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >()
+        ?.requestPermissions(alert: true, sound: true, badge: true);
+  }
+
+  Future<void> show(Notice n) async {
+    if (!ready) return;
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'clinic_updates',
+        '진료 및 조제 알림',
+        importance: Importance.max,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBanner: true,
+        presentSound: true,
+      ),
+    );
+    final payload = '${n.name}:${DateTime.now().microsecondsSinceEpoch}';
+    _activePayload = payload;
+    await plugin.show(
+      n.index,
+      '우리진료',
+      n.message.replaceAll('\n', ' '),
+      details,
+      payload: payload,
+    );
+  }
+}
