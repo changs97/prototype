@@ -1,0 +1,192 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:prototype/models/clinic.dart';
+import 'package:prototype/pages/consultation/consultation_page.dart';
+import 'package:prototype/pages/home/home_page.dart';
+import 'package:prototype/pages/home/widgets/notice_banner.dart';
+import 'package:prototype/services/consultation_audio.dart';
+import 'package:prototype/services/notifications.dart';
+import 'package:prototype/widgets/assets.dart';
+import 'package:prototype/widgets/flow.dart';
+import 'widget_test.dart' show TestNotifications;
+
+/// 네이티브 출력 장치만 대체한다. 실제 응답 탭과 완료 이벤트 경로를 그대로 검사한다.
+class FakeAudio implements ConsultationAudio {
+  final end = StreamController<void>();
+  int plays = 0;
+  @override
+  Stream<void> get completed => end.stream;
+  @override
+  Future<void> play() async {
+    plays++;
+  }
+
+  @override
+  Future<void> dispose() => end.close();
+}
+
+Future<void> press(WidgetTester t, String text) async {
+  await t.tap(find.text(text).last);
+  await t.pumpAndSettle();
+}
+
+void screen(
+  WidgetTester t,
+  double width,
+  double height, {
+  double top = 0,
+  double bottom = 0,
+}) {
+  t.view.devicePixelRatio = 1;
+  t.view.physicalSize = Size(width, height);
+  t.view.padding = FakeViewPadding(top: top, bottom: bottom);
+  t.view.viewPadding = FakeViewPadding(top: top, bottom: bottom);
+  addTearDown(t.view.reset);
+}
+
+void main() {
+  testWidgets('두 번 연속 진행하고 이전 알림과 동시 탭을 무시한다', (t) async {
+    screen(t, 375, 812, top: 44, bottom: 34);
+    final notices = TestNotifications();
+    final players = <FakeAudio>[];
+    await t.pumpWidget(
+      MaterialApp(
+        home: HomePage(
+          notifications: notices,
+          createAudio: () {
+            final a = FakeAudio();
+            players.add(a);
+            return a;
+          },
+        ),
+      ),
+    );
+    for (int round = 0; round < 2; round++) {
+      expect(find.byType(NoticeBanner), findsNothing);
+      notices.tap(Notice.pharmacy);
+      await t.pumpAndSettle();
+      expect(t.getTopLeft(find.byKey(const ValueKey('homeLogo'))).dy, 60);
+      await press(t, '바로 진료 신청하기');
+      expect(
+        t.widget<ChoiceTile>(find.byType(ChoiceTile).first).selected,
+        isTrue,
+      );
+      if (round == 0) await press(t, '피부과');
+      await press(t, '다음');
+      expect(
+        t.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+      await t.enterText(find.byType(TextField), '증상 $round');
+      await press(t, '다음');
+      await press(t, '다음');
+      expect(find.text(round == 0 ? '피부과' : '내과'), findsOneWidget);
+      await press(t, '신청 하기');
+      await press(t, '확인');
+      await t.pump(const Duration(seconds: 2));
+      expect(find.text('응답'), findsNothing);
+      await t.pump(const Duration(seconds: 1));
+      await t.pumpAndSettle();
+      await t.tap(find.text('응답'));
+      await t.tap(find.text('응답'));
+      await t.pumpAndSettle();
+      expect(players.length, round + 1);
+      expect(players.last.plays, 1);
+      await t.pump(const Duration(seconds: 6));
+      expect(find.byType(NoticeBanner), findsNothing);
+      players.last.end.add(null);
+      await t.pumpAndSettle();
+      for (final n in Notice.values) {
+        await t.pump(const Duration(seconds: 2));
+        expect(find.byType(NoticeBanner), findsNothing);
+        await t.pump(const Duration(seconds: 1));
+        await t.pumpAndSettle();
+        expect(notices.shown.last, n);
+        final card = find.byType(NoticeBanner);
+        expect(t.getRect(card), const Rect.fromLTWH(20, 56, 335, 88));
+        expect(find.text(n.message), findsOneWidget);
+        if (round == 0) {
+          await t.tap(card);
+          notices.tap(n);
+        } else {
+          notices.tap(n);
+          notices.tap(n);
+        }
+        await t.pumpAndSettle();
+        if (n == Notice.consultation) {
+          await press(t, '다음');
+          await press(t, '확인');
+        } else {
+          await press(t, '다시 시작');
+        }
+      }
+    }
+    expect(notices.shown, [...Notice.values, ...Notice.values]);
+  });
+
+  for (final item in departments) {
+    testWidgets('${item.name} 신청과 확인 화면의 아이콘 일치', (t) async {
+      screen(t, 360, 780, top: 32, bottom: 24);
+      await t.pumpWidget(const MaterialApp(home: ConsultationPage()));
+      await press(t, item.name);
+      for (int i = 0; i < 3; i++) {
+        await press(t, '다음');
+      }
+      final row = find.byType(SummaryRow).first;
+      expect(
+        find.descendant(of: row, matching: find.text(item.name)),
+        findsOneWidget,
+      );
+      final icon = find.descendant(of: row, matching: find.byType(DesignIcon));
+      expect(t.widget<DesignIcon>(icon).name, item.icon);
+      expect(t.getSize(icon), const Size.square(20));
+      expect(
+        t.getBottomLeft(find.byType(TextButton)).dy,
+        lessThanOrEqualTo(756),
+      );
+    });
+  }
+  testWidgets('작은 화면의 키보드와 하단 제스처 영역을 각각 한 번만 반영한다', (t) async {
+    screen(t, 320, 640, top: 24, bottom: 16);
+    await t.pumpWidget(const MaterialApp(home: ConsultationPage()));
+    await press(t, '다음');
+    t.view.padding = const FakeViewPadding(top: 24);
+    t.view.viewInsets = const FakeViewPadding(bottom: 268);
+    await t.pumpAndSettle();
+    expect(t.getBottomLeft(find.byType(TextButton)).dy, 372);
+    await t.enterText(find.byType(TextField), '기침이 나요');
+    await press(t, '다음');
+    t.view.viewInsets = const FakeViewPadding();
+    t.view.padding = const FakeViewPadding(top: 24, bottom: 16);
+    await t.pumpAndSettle();
+    expect(t.getBottomLeft(find.byType(TextButton)).dy, 624);
+  });
+  testWidgets('기기 알림을 사용할 수 없어도 홈 카드로 이동하고 뒤로 가면 다시 보인다', (t) async {
+    screen(t, 360, 800, top: 30, bottom: 20);
+    final n = TestNotifications();
+    final audio = FakeAudio();
+    await t.pumpWidget(
+      MaterialApp(
+        home: HomePage(notifications: n, createAudio: () => audio),
+      ),
+    );
+    for (final name in ['바로 진료 신청하기', '다음', '다음', '다음', '신청 하기', '확인']) {
+      await press(t, name);
+    }
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    await press(t, '응답');
+    audio.end.add(null);
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    expect(n.ready, isFalse);
+    await press(t, Notice.consultation.message);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.byType(NoticeBanner), findsOneWidget);
+    await press(t, Notice.consultation.message);
+    expect(find.text('약국 선택'), findsOneWidget);
+  });
+}

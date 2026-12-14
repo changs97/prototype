@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dart에서 이름으로 찾는 알림 아이콘은 릴리즈 리소스 축소 시에도 유지한다. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_clinic_notice" />

@@ -1,0 +1,4 @@
+<resources>
+    <color name="clinic_icon_background">#F5FAFF</color>
+    <string name="app_name">우리진료</string>
+</resources>
