@@ -5,12 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prototype/services/notifications.dart';
 
 void main() {
-  testWidgets('iOS 초기 권한 요청 생략 후에도 권한과 두 알림을 전달한다', (t) async {
+  test('iOS 초기 권한 요청 생략 후에도 권한과 두 알림을 전달한다', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     IOSFlutterLocalNotificationsPlugin.registerWith();
     const channel = MethodChannel('dexterous.com/flutter/local_notifications');
     final calls = <MethodCall>[];
-    final messenger = t.binding.defaultBinaryMessenger;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     addTearDown(() {
       messenger.setMockMethodCallHandler(channel, null);
       debugDefaultTargetPlatformOverride = null;
