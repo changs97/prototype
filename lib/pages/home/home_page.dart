@@ -28,10 +28,12 @@ class _HomePageState extends State<HomePage> {
   late final notifications = widget.notifications ?? ClinicNotifications();
   late final Future<void> initialization;
   final scroll = ScrollController();
-  // 시나리오 메모의 세 대기 구간이 공유하는 시간이다.
-  static const transitionDelay = Duration(seconds: 3);
+  // 모의 전화와 알림의 대기 시간을 따로 관리한다.
+  static const callDelay = Duration(seconds: 3);
+  static const noticeDelay = Duration(seconds: 5);
   // pending은 홈에 표시할 카드, busy는 화면 이동과 대기 중 중복 탭을 막는 잠금이다.
   Notice? pending;
+  Notice? scheduled;
   bool busy = false;
   Timer? timer;
   @override
@@ -96,7 +98,7 @@ class _HomePageState extends State<HomePage> {
       return;
     }
     scroll.jumpTo(0);
-    timer = Timer(transitionDelay, () async {
+    timer = Timer(callDelay, () async {
       final completed = await push(
         IncomingCallPage(createAudio: widget.createAudio),
       );
@@ -109,27 +111,44 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  /// 신청 완료 → 전화 수신과 동일하게 홈으로 복귀한 시점부터 3초를 센다.
-  /// 알림 권한 거부나 OS 오류가 앱 내부 카드까지 막지 않게 먼저 상태를 갱신한다.
+  /// 통화 종료 또는 처방전 전송 확인 후 홈으로 돌아오면 5초 뒤 알림을 표시한다.
+  /// 기기 알림 예약 결과와 독립적으로 카드 타이머를 실행한다.
   void notifyAfterDelay(Notice notice) {
     timer?.cancel();
     scroll.jumpTo(0);
-    timer = Timer(transitionDelay, () async {
+    scheduled = notice;
+    unawaited(
+      notifications
+          .schedule(notice, noticeDelay)
+          .catchError((Object error) => debugPrint('기기 알림 예약 실패 $error')),
+    );
+    timer = Timer(noticeDelay, () {
+      scheduled = null;
       setState(() {
         busy = false;
         pending = notice;
       });
-      try {
-        await notifications.show(notice);
-      } catch (e) {
-        debugPrint('알림 표시 실패 $e');
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        unawaited(
+          notifications
+              .deliverIfPending(notice)
+              .catchError((Object e) => debugPrint('지연 알림 표시 실패 $e')),
+        );
       }
     });
   }
 
   /// OS 알림, 홈 카드, 종 버튼 모두 여기서 대기 중인 이벤트를 한 번만 소비한다.
   Future<void> openNotice(Notice n) async {
-    if (!mounted || busy || pending != n) return;
+    if (!mounted) return;
+    // 복귀 직후 OS 알림 탭이 정지됐던 카드 타이머보다 먼저 올 수 있다.
+    if (scheduled == n) {
+      timer?.cancel();
+      scheduled = null;
+      pending = n;
+      busy = false;
+    }
+    if (busy || pending != n) return;
     busy = true;
     setState(() => pending = null);
     dismissToast();

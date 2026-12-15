@@ -19,8 +19,8 @@ fvm flutter build apk --release
 1. 홈에서 **바로 진료 신청하기**를 누른다. 과목별 진료보기에서 과목을 누르면 증상 입력부터 시작한다. 감기/독감은 내과, 방광염은 비뇨기과, 안과는 안과로 표시한다. 증상 입력에서 뒤로 가면 홈으로 돌아간다.
 2. 과목, 증상, 추천 또는 직접 선택한 의사를 확인한 뒤 신청한다. 직접 선택 시 목록에서 행을 누르고 지도 시트에서 선택을 확정한다.
 3. 신청 완료에서 **확인**을 누르면 홈으로 돌아오고 3초 뒤 모의 전화가 뜬다. **응답**을 누르면 WAV가 한 번 재생된다. 다른 통화 버튼은 안내만 표시한다.
-4. 재생 완료 후 홈으로 돌아온다. 3초 뒤 앱 안의 처방전 카드와 OS 로컬 알림을 함께 요청한다. 어느 쪽을 눌러도 약국 선택이 한 번 열린다. 약국 선택에서 돌아오면 앱 카드가 복구된다.
-5. 추천 또는 직접 선택 경로로 처방전을 전송하고 **확인**을 누른다. 홈에서 3초 후 조제 완료 카드와 OS 알림이 뜬다.
+4. 재생 완료 후 홈으로 돌아온다. 5초 뒤 앱 안의 처방전 카드와 OS 로컬 알림을 함께 요청한다. 어느 쪽을 눌러도 약국 선택이 한 번 열린다. 약국 선택에서 돌아오면 앱 카드가 복구된다.
+5. 추천 또는 직접 선택 경로로 처방전을 전송하고 **확인**을 누른다. 홈에서 5초 후 조제 완료 카드와 OS 알림이 뜬다.
 6. 알림을 누르고 최종 완료에서 **다시 시작**을 누른다. 이 버튼은 반복 테스트를 위해 원본에 추가했다. 이전 입력과 화면을 쌓지 않고 홈 맨 위로 돌아간다.
 
 ## 자주 수정하는 위치
@@ -30,7 +30,7 @@ fvm flutter build apk --release
 |진료과와 아이콘|[clinic.dart](../lib/models/clinic.dart)의 departments에서 이름과 파일명을 함께 관리한다. categories는 홈의 순서다.|
 |신청 진행률과 확인 정보|[consultation_page.dart](../lib/pages/consultation/consultation_page.dart)의 step, ConsultationSummary, SummaryRow를 확인한다.|
 |색상·서체·자간|[design.dart](../lib/theme/design.dart)에서 공통 색과 글자 스타일을 수정한다.|
-|대기 시간과 반복 실행|[home_page.dart](../lib/pages/home/home_page.dart)의 transitionDelay와 openNotice를 확인한다.|
+|대기 시간과 반복 실행|[home_page.dart](../lib/pages/home/home_page.dart)의 callDelay, noticeDelay와 openNotice를 확인한다.|
 |알림 문구·이미지|[notifications.dart](../lib/services/notifications.dart)의 Notice 두 항목을 수정한다. 시스템 알림은 같은 문구를 한 줄로 전달한다.|
 |알림 여백·그림자|[notice_banner.dart](../lib/pages/home/widgets/notice_banner.dart)에서 카드 안쪽을 수정한다. 카드 위치는 홈의 SafeArea 아래 12, 좌우 20이다.|
 |음성 교체|assets/audio/consultation.wav를 교체한다. 파일명이 변경되면 [consultation_audio.dart](../lib/services/consultation_audio.dart)의 asset도 변경한다.|
@@ -58,7 +58,7 @@ fvm flutter build apk --release
 
 - 프로젝트의 FVM stable SDK로 flutter analyze, flutter test, flutter build apk --debug를 실행한다.
 - test/scenario_test.dart에서 연속 실행, 중복 탭, 작은 화면, 키보드, 진료과 8개와 알림 복구를 검사한다. test/widget_test.dart에서 헤더 스크롤, 토스트, 추천 및 직접 선택을 검사한다.
-- 네이티브 오디오 재생과 기기 알림은 테스트 대역을 사용한다. 사용자가 OS 알림을 허용하지 않아도 앱 안의 카드로 진행할 수 있다. 3초 타이머는 앱 실행 중에 작동하며 앱이 중단되면 지연될 수 있다.
+- 네이티브 오디오 재생과 기기 알림은 테스트 대역을 사용한다. 사용자가 OS 알림을 허용하지 않아도 앱 안의 카드로 진행할 수 있다. 기기 알림은 OS에 5초 뒤로 예약한다. 앱 내 카드와 모의 전화는 앱 타이머로 동작한다.
 - 지도는 정적 이미지다. 첫 의사의 소속과 전문과목은 Figma에서 목록과 상세 문구가 달라 각각의 원문을 유지했다. 이빈후과는 원본 표기를 유지하고 완료 화면은 테스트로 수정했다.
 
 ## 수신 진동과 화면 크기 검수

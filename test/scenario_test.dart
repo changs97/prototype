@@ -98,7 +98,7 @@ void main() {
       players.last.end.add(null);
       await t.pumpAndSettle();
       for (final n in Notice.values) {
-        await t.pump(const Duration(seconds: 2));
+        await t.pump(const Duration(seconds: 4));
         expect(find.byType(NoticeBanner), findsNothing);
         await t.pump(const Duration(seconds: 1));
         await t.pumpAndSettle();
@@ -215,7 +215,7 @@ void main() {
     await press(t, '응답');
     audio.end.add(null);
     await t.pumpAndSettle();
-    await t.pump(const Duration(seconds: 3));
+    await t.pump(const Duration(seconds: 5));
     await t.pumpAndSettle();
     expect(n.ready, isFalse);
     await press(t, Notice.consultation.message);

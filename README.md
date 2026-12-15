@@ -32,7 +32,13 @@ bash tool/verify_apk.sh
 
 - 전달할 파일은 `build/app/outputs/flutter-apk/app-release.apk`입니다. 여러 기기에 하나만 보낼 때는 위 명령으로 범용 APK를 만드세요. 기기 실행 후에는 한 종류의 CPU만 포함된 파일로 바뀔 수 있으니 전달 직전에 다시 빌드하고 검증합니다.
 - 검증 스크립트는 macOS 기준입니다. SDK 위치는 `ANDROID_HOME`, 빌드 도구는 `BUILD_TOOLS_VERSION`으로 지정합니다. 기본값은 각각 `~/Library/Android/sdk`, `36.0.0`입니다. 마지막에 출력되는 SHA-256을 배포 기록에 남기세요.
-- 현재 버전은 `1.0.0+3`입니다. 업데이트마다 pubspec.yaml의 + 뒤 숫자를 올리세요. 같은 앱을 덮어쓰려면 패키지 ID와 서명 키를 유지해야 합니다. 현재 release 빌드는 이 개발 환경의 **디버그 키**로 서명합니다. 장기 배포 전 전용 키를 설정하고 안전하게 백업하세요. 서명이 달라 기존 앱 삭제가 필요할 경우 로컬 데이터가 사라집니다. [Flutter 서명 설정](https://docs.flutter.dev/deployment/android#sign-the-app)
+- 현재 버전은 `1.0.0+5`입니다. 업데이트마다 pubspec.yaml의 + 뒤 숫자를 올리세요. 같은 앱을 덮어쓰려면 패키지 ID와 서명 키를 유지해야 합니다. 현재 release 빌드는 이 개발 환경의 **디버그 키**로 서명합니다. 장기 배포 전 전용 키를 설정하고 안전하게 백업하세요. 서명이 달라 기존 앱 삭제가 필요할 경우 로컬 데이터가 사라집니다. [Flutter 서명 설정](https://docs.flutter.dev/deployment/android#sign-the-app)
+
+## 현재 Android 배포본
+
+[우리진료 APK 다운로드](https://raw.githubusercontent.com/changs97/prototype/apk/woori-release.apk) · [SHA-256](https://raw.githubusercontent.com/changs97/prototype/apk/woori-release.apk.sha256)
+
+현재 공개 파일은 별도의 [apk 브랜치](https://github.com/changs97/prototype/tree/apk)에 있습니다. 같은 링크를 유지하려면 이 브랜치에서 APK와 해시 파일을 함께 교체하세요. 아래 Releases 방식은 별도 배포 방법입니다.
 
 ## 무료 다운로드 링크 선택
 
@@ -116,4 +122,4 @@ macOS에서 [tool/brand.swift](tool/brand.swift)의 `symbol`은 공통 심볼, `
 
 - 16개 화면 조건에서 320×480부터 1024×1366까지 가로 화면, 글자 배율 최대 2배, 하단 시스템 영역 최대 48을 포함합니다. 의사·약국 시트는 300ms 동안 열리고 마지막 120ms에 버튼이 나타납니다. 하단 안전 영역 위로 20을 더 확보합니다.
 - APK는 minSdk 24이며 Android 9, 10, 11, 12, 12L(API 28~32) 각각의 서명을 검사합니다. 프로젝트 테스트에서는 OS 알림·음성·진동을 대역으로 검증합니다. 기기별 실행 결과는 별도 확인이 필요합니다.
-- 기기 검수 시 첫 실행 스플래시, 제스처와 3버튼 내비게이션, 키보드 닫기, 두 시트 선택·취소, 수신 중 백그라운드 전환, 응답 시 진동 종료와 음성, 알림 허용·차단, 다시 시작 후 두 번째 진행을 확인하세요. 앱이 중단되면 타이머가 지연될 수 있습니다.
+- 기기 검수 시 첫 실행 스플래시, 제스처와 3버튼 내비게이션, 키보드 닫기, 두 시트 선택·취소, 수신 중 백그라운드 전환, 응답 시 진동 종료와 음성, 알림 허용·차단, 다시 시작 후 두 번째 진행을 확인하세요. 통화 종료와 약국 전송 확인 직후 홈 버튼으로 나가서 예약 알림을 확인하세요. Android의 정확한 알람 권한이 없으면 전달이 지연될 수 있습니다. 모의 전화는 앱 실행 중에만 동작합니다.

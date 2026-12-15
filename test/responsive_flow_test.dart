@@ -116,8 +116,8 @@ void main() {
         }
       }
 
-      Future<void> wait() async {
-        await t.pump(const Duration(seconds: 3));
+      Future<void> wait(int seconds) async {
+        await t.pump(Duration(seconds: seconds));
         await t.pumpAndSettle();
       }
 
@@ -143,11 +143,11 @@ void main() {
       await tap('선택');
       await tap('신청 하기');
       await tap('확인');
-      await wait();
+      await wait(3);
       await tap('응답');
       audio.end.add(null);
       await t.pumpAndSettle();
-      await wait();
+      await wait(5);
       expect(find.byType(NoticeBanner), findsOneWidget);
       await tap(Notice.consultation.message);
       await tap('직접 선택할게요');
@@ -156,7 +156,7 @@ void main() {
       await checkSheet();
       await tap('선택');
       await tap('확인');
-      await wait();
+      await wait(5);
       await tap(Notice.pharmacy.message);
       await tap('다시 시작');
       expect(find.text('바로 진료 신청하기'), findsOneWidget);

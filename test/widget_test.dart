@@ -20,7 +20,8 @@ class TestNotifications extends ClinicNotifications {
   }
 
   @override
-  Future<void> show(Notice n) async {
+  Future<void> schedule(Notice n, Duration delay) async {
+    expectSync(delay, const Duration(seconds: 5));
     shown.add(n);
   }
 }
@@ -49,8 +50,8 @@ void main() {
     Navigator.pop(tester.element(find.byType(IncomingCallPage)), true);
     await tester.pumpAndSettle();
     expect(notifications.permissionRequests, 1);
-    expect(notifications.shown, isEmpty);
-    await tester.pump(const Duration(seconds: 3));
+    expect(notifications.shown, [Notice.consultation]);
+    await tester.pump(const Duration(seconds: 5));
     expect(notifications.shown, [Notice.consultation]);
     notifications.tap(Notice.consultation);
     await tester.pumpAndSettle();
@@ -58,7 +59,7 @@ void main() {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
     }
-    await tester.pump(const Duration(seconds: 3));
+    // 앱 복귀 시 카드 타이머보다 기기 알림 탭이 빠른 경우.
     expect(notifications.shown, [Notice.consultation, Notice.pharmacy]);
     notifications.tap(Notice.pharmacy);
     await tester.pumpAndSettle();
@@ -127,7 +128,7 @@ void main() {
     await t.pumpAndSettle();
     Navigator.pop(t.element(find.byType(IncomingCallPage)), true);
     await t.pumpAndSettle();
-    await t.pump(const Duration(seconds: 3));
+    await t.pump(const Duration(seconds: 5));
     notifications.tap(Notice.consultation);
     await t.pumpAndSettle();
     await tap('직접 선택할게요');
