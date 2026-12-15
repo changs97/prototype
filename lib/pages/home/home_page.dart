@@ -43,6 +43,13 @@ class _HomePageState extends State<HomePage> {
   Future<void> initNotifications() async {
     try {
       final launch = await notifications.initialize(openNotice);
+      if (!mounted) return;
+      // 홈 최초 진입 시 한 번만 요청한다. 신청을 반복해도 다시 묻지 않는다.
+      try {
+        await notifications.requestPermission();
+      } catch (e) {
+        debugPrint('알림 권한 오류 $e');
+      }
       // 앱이 종료된 상태에서 기기 알림으로 실행한 경우만 대기 단계를 복원한다.
       if (launch != null && mounted && !busy && pending == null) {
         pending = launch;
@@ -79,13 +86,7 @@ class _HomePageState extends State<HomePage> {
     }
     busy = true;
     dismissToast();
-    try {
-      await initialization;
-      if (!mounted) return;
-      await notifications.requestPermission();
-    } catch (e) {
-      debugPrint('알림 권한 오류 $e');
-    }
+    await initialization;
     if (!mounted) return;
     // 신청 화면의 확인 버튼만 true를 반환한다. 뒤로 가기로 취소하면 전화가 오지 않는다.
     final confirmed = await push(ConsultationPage(initial: initial));

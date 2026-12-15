@@ -7,6 +7,12 @@ import 'package:prototype/pages/call/incoming_call_page.dart';
 class TestNotifications extends ClinicNotifications {
   late ValueChanged<Notice> tap;
   final shown = <Notice>[];
+  int permissionRequests = 0;
+  @override
+  Future<void> requestPermission() async {
+    permissionRequests++;
+  }
+
   @override
   Future<Notice?> initialize(ValueChanged<Notice> onTap) async {
     tap = onTap;
@@ -30,6 +36,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('진료가 필요하신가요?'), findsOneWidget);
+    expect(notifications.permissionRequests, 1);
     for (final label in ['바로 진료 신청하기', '다음', '다음', '다음', '신청 하기', '확인']) {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
@@ -41,6 +48,7 @@ void main() {
     // 네이티브 재생 완료 시 전달되는 결과를 모의한다.
     Navigator.pop(tester.element(find.byType(IncomingCallPage)), true);
     await tester.pumpAndSettle();
+    expect(notifications.permissionRequests, 1);
     expect(notifications.shown, isEmpty);
     await tester.pump(const Duration(seconds: 3));
     expect(notifications.shown, [Notice.consultation]);

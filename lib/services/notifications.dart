@@ -43,7 +43,7 @@ class ClinicNotifications {
         requestBadgePermission: false,
       ),
     );
-    ready =
+    final initialized =
         await plugin.initialize(
           settings,
           onDidReceiveNotificationResponse: (r) {
@@ -53,6 +53,9 @@ class ClinicNotifications {
           },
         ) ??
         false;
+    // iOS에서는 initialize가 권한 허용 여부를 반환한다. 권한을 나중에
+    // 요청하도록 설정하면 정상 초기화 후에도 false가 반환된다.
+    ready = defaultTargetPlatform == TargetPlatform.iOS || initialized;
     final launch = await plugin.getNotificationAppLaunchDetails();
     return launch?.didNotificationLaunchApp == true
         ? parse(launch?.notificationResponse?.payload)
@@ -88,6 +91,7 @@ class ClinicNotifications {
       iOS: DarwinNotificationDetails(
         presentAlert: true,
         presentBanner: true,
+        presentList: true,
         presentSound: true,
       ),
     );
