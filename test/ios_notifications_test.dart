@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prototype/services/notifications.dart';
 
 void main() {
   testWidgets('iOS 초기 권한 요청 생략 후에도 권한과 두 알림을 전달한다', (t) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    IOSFlutterLocalNotificationsPlugin.registerWith();
     const channel = MethodChannel('dexterous.com/flutter/local_notifications');
     final calls = <MethodCall>[];
     final messenger = t.binding.defaultBinaryMessenger;
