@@ -125,6 +125,42 @@ void main() {
     expect(notices.shown, [...Notice.values, ...Notice.values]);
   });
 
+  for (final (category, name, icon) in [
+    ('감기/독감', '내과', 'internal'),
+    ('방광염', '비뇨기과', 'urology'),
+    ('안과', '안과', 'eye'),
+    ('내과', '내과', 'internal'),
+    ('소아과', '소아과', 'child_consult'),
+    ('피부과', '피부과', 'skin'),
+    ('이빈후과', '이빈후과', 'ent'),
+  ]) {
+    testWidgets('홈 $category → 증상 입력 → $name 확인', (t) async {
+      screen(t, 360, 780, top: 32, bottom: 24);
+      await t.pumpWidget(
+        MaterialApp(home: HomePage(notifications: TestNotifications())),
+      );
+      await t.tap(find.text(category).first);
+      await t.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byType(ChoiceTile), findsNothing);
+      await t.enterText(find.byType(TextField), '테스트 증상');
+      await press(t, '다음');
+      await press(t, '다음');
+      final row = find.byType(SummaryRow).first;
+      expect(
+        find.descendant(of: row, matching: find.text(name)),
+        findsOneWidget,
+      );
+      final image = find.descendant(of: row, matching: find.byType(DesignIcon));
+      expect(t.widget<DesignIcon>(image).name, icon);
+      expect(t.getSize(image), const Size.square(20));
+      for (int i = 0; i < 3; i++) {
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+      }
+      expect(find.text('과목별 진료보기'), findsOneWidget);
+    });
+  }
   for (final item in departments) {
     testWidgets('${item.name} 신청과 확인 화면의 아이콘 일치', (t) async {
       screen(t, 360, 780, top: 32, bottom: 24);

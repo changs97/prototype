@@ -54,7 +54,7 @@ void main() {
     expect(notifications.shown, [Notice.consultation, Notice.pharmacy]);
     notifications.tap(Notice.pharmacy);
     await tester.pumpAndSettle();
-    expect(find.text('테스크를 완료했어요!'), findsOneWidget);
+    expect(find.text('테스트를 완료했어요!'), findsOneWidget);
   });
   testWidgets('헤더가 본문과 함께 이동하고 미구현 메뉴는 토스트만 표시한다', (t) async {
     t.view.physicalSize = const Size(375, 734);

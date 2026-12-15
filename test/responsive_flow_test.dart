@@ -18,6 +18,9 @@ void main() {
   });
   for (final (width, height, scale, top, bottom, side)
       in <(double, double, double, double, double, double)>[
+        (320, 480, 1, 24, 48, 0),
+        (360, 640, 1, 24, 48, 0),
+        (1024, 1366, 1.5, 24, 48, 0),
         (320, 568, 1.3, 24, 16, 0),
         (320, 568, 2, 24, 16, 0),
         (360, 800, 1, 32, 24, 0),
@@ -69,6 +72,28 @@ void main() {
         expect(c.dy, inInclusiveRange(top, height - bottom));
         expect(c.dx, inInclusiveRange(side, width - side));
         await t.tap(target);
+        if (text == '이민호 의사' || text == '중앙메디컬약국' || text == '선택') {
+          final closing = text == '선택';
+          final footer = find.byKey(const ValueKey('location-action'));
+          await t.pump();
+          double opacity() => t.widget<FadeTransition>(footer).opacity.value;
+          expect(opacity(), closing ? 1 : 0);
+          final gap =
+              t.getRect(find.byType(LocationSheet)).bottom -
+              t.getRect(footer).bottom;
+          for (final ms in closing ? [44, 66] : [150, 90]) {
+            await t.pump(Duration(milliseconds: ms));
+            expect(
+              t.getRect(find.byType(LocationSheet)).bottom -
+                  t.getRect(footer).bottom,
+              closeTo(gap, .01),
+            );
+            expect(
+              opacity(),
+              ms == 150 || ms == 66 ? equals(0) : inExclusiveRange(0, 1),
+            );
+          }
+        }
         await t.pumpAndSettle();
       }
 

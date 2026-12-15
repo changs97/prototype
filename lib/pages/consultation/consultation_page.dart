@@ -8,7 +8,7 @@ import '../../widgets/flow.dart';
 /// 입력값은 신청을 마칠 때까지 이 페이지에서만 보관한다.
 class ConsultationPage extends StatefulWidget {
   const ConsultationPage({super.key, this.initial});
-  final String? initial;
+  final Department? initial;
   @override
   State<ConsultationPage> createState() => _ConsultationPageState();
 }
@@ -16,10 +16,10 @@ class ConsultationPage extends StatefulWidget {
 class _ConsultationPageState extends State<ConsultationPage> {
   // 0 과목 → 1 증상 → 2 의사 선택 → 3 확인 → 4 신청 완료.
   // 확인 화면도 같은 Department를 넘겨 이름과 아이콘이 따로 바뀌지 않게 한다.
-  int step = 0;
-  late Department department =
-      departments.where((d) => d.name == widget.initial).firstOrNull ??
-      departments.first;
+  // 홈에서 과목을 정한 경우 증상 입력이 첫 화면이며 뒤로 가면 홈으로 돌아간다.
+  late final int firstStep = widget.initial == null ? 0 : 1;
+  late int step = firstStep;
+  late Department department = widget.initial ?? departments.first;
   final symptoms = TextEditingController();
   bool direct = false;
   int doctor = 0;
@@ -49,7 +49,7 @@ class _ConsultationPageState extends State<ConsultationPage> {
   }
 
   void back() {
-    if (step == 0) {
+    if (step == firstStep) {
       Navigator.pop(context);
     } else {
       setState(() => step--);
@@ -77,7 +77,7 @@ class _ConsultationPageState extends State<ConsultationPage> {
         keyboard;
     final compact = keyboard > 0 && available < 260;
     return PopScope(
-      canPop: step == 0,
+      canPop: step == firstStep,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) back();
       },

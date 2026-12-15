@@ -72,7 +72,8 @@ class _HomePageState extends State<HomePage> {
       showToast(context, pending == null ? '잠시만 기다려 주세요.' : '알림을 확인해 주세요.');
       return;
     }
-    if (category != null && !departments.any((d) => d.name == category)) {
+    final initial = category == null ? null : departmentForCategory(category);
+    if (category != null && initial == null) {
       showToast(context);
       return;
     }
@@ -87,7 +88,7 @@ class _HomePageState extends State<HomePage> {
     }
     if (!mounted) return;
     // 신청 화면의 확인 버튼만 true를 반환한다. 뒤로 가기로 취소하면 전화가 오지 않는다.
-    final confirmed = await push(ConsultationPage(initial: category));
+    final confirmed = await push(ConsultationPage(initial: initial));
     if (!mounted) return;
     if (!confirmed) {
       busy = false;

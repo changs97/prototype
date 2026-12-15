@@ -23,6 +23,16 @@ const categories = [
   (name: '방광염', icon: 'bladder'),
   (name: '전체보기', icon: 'all'),
 ];
+
+/// 홈에서 증상명을 눌러도 확인 화면에는 진료과 이름과 과목 아이콘을 표시한다.
+/// 신청 목록에 없는 안과는 홈 아이콘을 그대로 사용한다.
+Department? departmentForCategory(String name) => switch (name) {
+  '감기/독감' => departments.firstWhere((d) => d.name == '내과'),
+  '방광염' => (name: '비뇨기과', icon: 'urology'),
+  '안과' => categories.firstWhere((d) => d.name == name),
+  _ => departments.where((d) => d.name == name).firstOrNull,
+};
+
 const hospitals = [('행복 내과의원', '흑석동'), ('연세 봄 내과', '흑석동'), ('하늘 가람 내과', '상도동')];
 const doctors = [
   ('이민호 의사', '흑석의원', '10분 내 진료 가능'),

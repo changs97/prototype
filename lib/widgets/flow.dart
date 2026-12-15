@@ -218,6 +218,10 @@ class ProviderListPage extends StatelessWidget {
               onTap: () async {
                 final ok = await showModalBottomSheet<bool>(
                   context: context,
+                  sheetAnimationStyle: AnimationStyle(
+                    duration: const Duration(milliseconds: 300),
+                    reverseDuration: const Duration(milliseconds: 220),
+                  ),
                   backgroundColor: Colors.white,
                   isScrollControlled: true,
                   constraints: const BoxConstraints(maxWidth: 520),
@@ -392,16 +396,36 @@ class LocationSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Palette.primary,
-              minimumSize: const Size(double.infinity, 48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+          // 시트가 거의 안착한 뒤에만 버튼을 드러낸다. 별도 타이머 없이
+          // 같은 경로 애니메이션을 거꾸로 따라가므로 닫기와 드래그에도 동기화된다.
+          AnimatedBuilder(
+            animation: ModalRoute.of(context)!.animation!,
+            builder: (context, child) => IgnorePointer(
+              ignoring: !ModalRoute.of(context)!.animation!.isCompleted,
+              child: child,
+            ),
+            child: FadeTransition(
+              key: const ValueKey('location-action'),
+              opacity: ModalRoute.of(context)!.animation!.drive(
+                CurveTween(
+                  curve: const Interval(.60, 1, curve: Curves.easeInOut),
+                ),
+              ),
+              child: FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Palette.primary,
+                  minimumSize: const Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: Text(
+                  '선택',
+                  style: type(18, FontWeight.w500, Colors.white),
+                ),
               ),
             ),
-            child: Text('선택', style: type(18, FontWeight.w500, Colors.white)),
           ),
         ],
       ),
