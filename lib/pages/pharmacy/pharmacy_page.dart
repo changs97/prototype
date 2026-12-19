@@ -11,9 +11,10 @@ class PharmacyPage extends StatefulWidget {
 }
 
 class _PharmacyPageState extends State<PharmacyPage> {
-  bool direct = false, sent = false;
+  bool? direct;
+  bool sent = false;
   Future<void> next() async {
-    if (direct) {
+    if (direct == true) {
       final result = await Navigator.push<int>(
         context,
         MaterialPageRoute(
@@ -39,7 +40,7 @@ class _PharmacyPageState extends State<PharmacyPage> {
       : FlowPage(
           title: '약국 선택',
           progress: 94 / 375,
-          next: next,
+          next: direct == null ? null : next,
           body: Column(
             spacing: 20,
             children: [
@@ -50,12 +51,12 @@ class _PharmacyPageState extends State<PharmacyPage> {
               const SizedBox(height: 0),
               ChoiceTile(
                 (name: '가까운 추천 약국에서 받을게요', icon: 'nearby'),
-                !direct,
+                direct == false,
                 () => setState(() => direct = false),
               ),
               ChoiceTile(
                 (name: '직접 선택할게요', icon: 'pick'),
-                direct,
+                direct == true,
                 () => setState(() => direct = true),
               ),
             ],

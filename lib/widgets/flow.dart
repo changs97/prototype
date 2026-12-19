@@ -5,6 +5,7 @@ import '../theme/design.dart';
 import 'assets.dart';
 import 'centered_label.dart';
 import 'toast.dart';
+import 'region_sheet.dart';
 
 /// 진료와 약국 선택 단계에서 공유하는 선택 항목.
 class ChoiceTile extends StatelessWidget {
@@ -35,8 +36,12 @@ class ChoiceTile extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          DesignIcon(item.icon, size: 28),
-          if (!compact) const SizedBox(width: 8),
+          // 과목 선택 아이콘은 기존 28 영역을 유지하면서 그림만 확대한다.
+          Transform.scale(
+            scale: compact ? 32 / 28 : 1,
+            child: DesignIcon(item.icon, size: 28),
+          ),
+          SizedBox(width: compact ? 4 : 8),
           Flexible(
             fit: compact ? FlexFit.tight : FlexFit.loose,
             child: FittedBox(
@@ -182,10 +187,32 @@ class CompletionView extends StatelessWidget {
   );
 }
 
-/// 직접 선택 시 지도 바텀시트를 확인한 뒤에만 목록 인덱스를 반환한다.
-class ProviderListPage extends StatelessWidget {
+/// 직접 선택 시 상세 바텀시트를 확인한 뒤에만 목록 인덱스를 반환한다.
+class ProviderListPage extends StatefulWidget {
   const ProviderListPage({super.key, required this.pharmacy});
   final bool pharmacy;
+  @override
+  State<ProviderListPage> createState() => _ProviderListPageState();
+}
+
+class _ProviderListPageState extends State<ProviderListPage> {
+  bool dongjak = false;
+  bool get pharmacy => widget.pharmacy;
+  Future<void> selectRegion() async {
+    final result = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
+      constraints: const BoxConstraints(maxWidth: 520),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => RegionSheet(selected: dongjak),
+    );
+    if (mounted && result == true) setState(() => dongjak = true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = pharmacy ? pharmacies : doctors;
@@ -200,96 +227,138 @@ class ProviderListPage extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: const DesignIcon('close'),
+            icon: const DesignIcon('close', size: 28),
           ),
         ],
       ),
       // 상단은 AppBar가 처리한다. 마지막 행은 시스템 제스처 영역 밖까지 스크롤한다.
       body: SafeArea(
         top: false,
-        child: ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          itemCount: items.length,
-          separatorBuilder: (_, i) => const SizedBox(height: 32),
-          itemBuilder: (context, i) {
-            final item = items[i];
-            return GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () async {
-                final ok = await showModalBottomSheet<bool>(
-                  context: context,
-                  sheetAnimationStyle: AnimationStyle(
-                    duration: const Duration(milliseconds: 300),
-                    reverseDuration: const Duration(milliseconds: 220),
-                  ),
-                  backgroundColor: Colors.white,
-                  isScrollControlled: true,
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  useSafeArea: true,
-                  barrierColor: Colors.black.withValues(alpha: .5),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!pharmacy)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(77, 34),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    side: BorderSide(
+                      color: dongjak ? Palette.primary : Palette.line,
                     ),
                   ),
-                  builder: (_) => LocationSheet(item, pharmacy, i),
-                );
-                if (ok == true && context.mounted) Navigator.pop(context, i);
-              },
-              child: Row(
-                spacing: 14,
-                children: [
-                  Photo(
-                    '${pharmacy ? "ph" : "doc"}${i + 1}',
-                    88,
-                    88,
-                    radius: 8,
+                  onPressed: selectRegion,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        dongjak ? '동작구' : '지역',
+                        style: type(
+                          16,
+                          FontWeight.w500,
+                          dongjak ? Palette.primary : Palette.ink,
+                        ),
+                      ),
+                      const Icon(Icons.keyboard_arrow_down),
+                    ],
                   ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+              ),
+            Expanded(
+              child: ListView.separated(
+                key: ValueKey(dongjak),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                itemCount: dongjak ? dongjakDoctors.length : items.length,
+                separatorBuilder: (_, i) => const SizedBox(height: 32),
+                itemBuilder: (context, row) {
+                  final i = dongjak ? dongjakDoctors[row] : row;
+                  final item = items[i];
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () async {
+                      final ok = await showModalBottomSheet<bool>(
+                        context: context,
+                        sheetAnimationStyle: AnimationStyle(
+                          duration: const Duration(milliseconds: 300),
+                          reverseDuration: const Duration(milliseconds: 220),
+                        ),
+                        backgroundColor: Colors.white,
+                        isScrollControlled: true,
+                        constraints: const BoxConstraints(maxWidth: 520),
+                        useSafeArea: true,
+                        barrierColor: Colors.black.withValues(alpha: .5),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(20),
+                          ),
+                        ),
+                        builder: (_) => LocationSheet(item, pharmacy, i),
+                      );
+                      if (ok == true && context.mounted) {
+                        Navigator.pop(context, i);
+                      }
+                    },
+                    child: Row(
+                      spacing: 14,
                       children: [
-                        if (!pharmacy)
-                          Text(
-                            item.$2,
-                            style: type(
-                              14,
-                              FontWeight.w600,
-                              const Color(0xff505050),
-                            ),
-                          ),
-                        Text(item.$1, style: type(18)),
-                        if (pharmacy)
-                          Text(
-                            item.$2,
-                            style: type(
-                              14,
-                              FontWeight.w600,
-                              const Color(0xff505050),
-                            ),
-                          ),
-                        const SizedBox(height: 14),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          children: [
-                            if (pharmacy)
-                              InfoBadge(item.$3)
-                            else ...[
-                              if (specialties[i].isNotEmpty)
-                                InfoBadge(specialties[i]),
-                              if (item.$3.contains('분'))
-                                InfoBadge(item.$3, blue: true),
+                        Photo(
+                          providerPhoto(i, pharmacy: pharmacy),
+                          88,
+                          88,
+                          radius: 8,
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                pharmacy ? item.$1 : item.$2,
+                                style: pharmacy
+                                    ? type(18)
+                                    : type(16).copyWith(height: 1.5),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                pharmacy ? item.$2 : item.$1,
+                                style: type(
+                                  pharmacy ? 14 : 16,
+                                  FontWeight.w500,
+                                  const Color(0xff505050),
+                                ).copyWith(height: pharmacy ? 20 / 14 : 1.5),
+                              ),
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  if (pharmacy)
+                                    InfoBadge(item.$3)
+                                  else ...[
+                                    if (specialties[i].isNotEmpty)
+                                      InfoBadge(specialties[i]),
+                                    if (item.$3.contains('분'))
+                                      InfoBadge(item.$3, blue: true),
+                                  ],
+                                ],
+                              ),
                             ],
-                          ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                  );
+                },
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );
@@ -314,8 +383,7 @@ class InfoBadge extends StatelessWidget {
   );
 }
 
-/// Figma에는 지도 예시가 진료와 약국에 하나씩만 있다.
-/// 첫 번째 의사의 상세 문구는 목록의 소속과 다르지만 원본 시트의 표기를 보존한다.
+/// 지역 필터 적용 후에도 원본 인덱스로 전문과목을 표시한다.
 class LocationSheet extends StatelessWidget {
   const LocationSheet(this.item, this.pharmacy, this.index, {super.key});
   final (String, String, String) item;
@@ -333,7 +401,7 @@ class LocationSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 가로 화면과 큰 글자에서도 선택 버튼은 고정하고 본문과 지도만 스크롤한다.
+          // 가로 화면과 큰 글자에서도 선택 버튼은 고정하고 본문과 사진만 스크롤한다.
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.only(top: 20),
@@ -343,25 +411,42 @@ class LocationSheet extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text(item.$1, style: type(20))),
+                      Expanded(
+                        child: Text(
+                          pharmacy
+                              ? item.$1
+                              : index == 3
+                              ? '퀴앤코플러스이비인후과'
+                              : item.$2,
+                          style: type(
+                            20,
+                            FontWeight.bold,
+                          ).copyWith(height: 1.4),
+                        ),
+                      ),
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => Navigator.pop(context),
-                        child: const DesignIcon('close'),
+                        child: const DesignIcon('close', size: 28),
                       ),
                     ],
                   ),
-                  if (!pharmacy) ...[
-                    const SizedBox(height: 8),
+                  const SizedBox(height: 8),
+                  if (pharmacy)
                     Text(
-                      index == 0
-                          ? '중앙의원 ・가정의학과 전문의'
-                          : [
-                              item.$2,
-                              if (specialties[index].isNotEmpty)
-                                specialties[index],
-                            ].join(' ・'),
-                      style: type(18, FontWeight.w600, Colors.black),
+                      item.$2,
+                      style: type(16, FontWeight.w500).copyWith(height: 1.5),
+                    )
+                  else ...[
+                    Text(item.$1, style: type(18)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        InfoBadge(specialties[index]),
+                        if (item.$3.isNotEmpty) InfoBadge(item.$3, blue: true),
+                      ],
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -379,13 +464,13 @@ class LocationSheet extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
                   GestureDetector(
                     onTap: () => showToast(context),
                     child: AspectRatio(
-                      aspectRatio: 335 / 140,
+                      aspectRatio: 1,
                       child: Photo(
-                        pharmacy ? 'pharmacy_map' : 'clinic_map',
+                        providerPhoto(index, pharmacy: pharmacy, detail: true),
                         double.infinity,
                         double.infinity,
                       ),

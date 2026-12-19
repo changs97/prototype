@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'package:timezone/timezone.dart' as tz;
+import '../models/clinic.dart';
 
 /// 앱 카드와 기기 알림에서 같은 문구를 사용한다. 줄바꿈은 Figma 기준이다.
 enum Notice {
@@ -16,6 +17,7 @@ enum Notice {
 class ClinicNotifications {
   final plugin = FlutterLocalNotificationsPlugin();
   bool ready = false;
+  int doctor = recommendedDoctor;
   // 같은 알림 ID를 재사용하더라도 이전 테스트에서 늦게 도착한 탭은 무시한다.
   String? _activePayload;
 
@@ -59,6 +61,12 @@ class ClinicNotifications {
     // 요청하도록 설정하면 정상 초기화 후에도 false가 반환된다.
     ready = defaultTargetPlatform == TargetPlatform.iOS || initialized;
     final launch = await plugin.getNotificationAppLaunchDetails();
+    // 앱이 종료된 뒤에도 알림에 담은 목록 번호로 담당의사를 복원한다.
+    final parts = launch?.notificationResponse?.payload?.split(':');
+    if (parts != null && parts.length == 3) {
+      final id = int.tryParse(parts.last);
+      if (id != null && id >= 0 && id < doctors.length) doctor = id;
+    }
     return launch?.didNotificationLaunchApp == true
         ? parse(launch?.notificationResponse?.payload)
         : null;
@@ -119,7 +127,8 @@ class ClinicNotifications {
   // OS에 먼저 등록해야 Flutter가 백그라운드에서 멈춰도 알림을 전달할 수 있다.
   Future<void> schedule(Notice n, Duration delay) async {
     if (!ready) return;
-    final payload = '${n.name}:${DateTime.now().microsecondsSinceEpoch}';
+    final payload =
+        '${n.name}:${DateTime.now().microsecondsSinceEpoch}:$doctor';
     _activePayload = payload;
     final android = plugin
         .resolvePlatformSpecificImplementation<

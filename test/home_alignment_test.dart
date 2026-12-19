@@ -57,18 +57,18 @@ void main() {
       }
 
       final button = find.byType(ConsultationButton);
-      check(button, const Size(125, 36), 12, 8);
+      check(button, const Size(139, 40), 12, 8);
       final banner = t.getRect(find.byType(ConsultationBanner));
       expect(
         t.getRect(button).bottomLeft,
         banner.bottomLeft + const Offset(16, -16),
       );
       final tabs = find.byType(HospitalTab);
-      expect(tabs, findsNWidgets(6));
-      for (var i = 0; i < 6; i++) {
+      expect(tabs, findsNWidgets(7));
+      for (var i = 0; i < 7; i++) {
         check(
           tabs.at(i),
-          Size(const <double>[80, 61, 48, 61, 48, 75][i], 32),
+          Size(const <double>[80, 61, 48, 61, 48, 75, 61][i], 32),
           10,
           4,
         );
@@ -80,11 +80,11 @@ void main() {
         }
       }
       if (width == 375) {
-        expect(t.getRect(button).topLeft, const Offset(36, 147));
-        expect(t.getRect(tabs.first).topLeft, const Offset(20, 612));
+        expect(t.getRect(button).topLeft, const Offset(36, 154));
+        expect(t.getRect(tabs.first).topLeft, const Offset(20, 623));
         expect(
           t.getRect(find.byType(HospitalCard).first).topLeft,
-          const Offset(20, 668),
+          const Offset(20, 679),
         );
       }
     });

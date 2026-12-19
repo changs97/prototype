@@ -1,7 +1,7 @@
 name: prototype
 description: 우리진료 학술 프로토타입
 publish_to: none
-version: 1.0.0+5
+version: 1.0.0+7
 environment:
   sdk: ^3.10.4
 dependencies:

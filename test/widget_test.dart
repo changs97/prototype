@@ -38,7 +38,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('진료가 필요하신가요?'), findsOneWidget);
     expect(notifications.permissionRequests, 1);
-    for (final label in ['바로 진료 신청하기', '다음', '다음', '다음', '신청 하기', '확인']) {
+    for (final label in [
+      '바로 진료 신청하기',
+      '내과',
+      '다음',
+      '다음',
+      '추천 의사에게 받을게요',
+      '다음',
+      '신청 하기',
+      '확인',
+    ]) {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
     }
@@ -55,7 +64,7 @@ void main() {
     expect(notifications.shown, [Notice.consultation]);
     notifications.tap(Notice.consultation);
     await tester.pumpAndSettle();
-    for (final label in ['다음', '확인']) {
+    for (final label in ['약국 선택하기', '가까운 추천 약국에서 받을게요', '다음', '확인']) {
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
     }
@@ -114,9 +123,9 @@ void main() {
     await tap('이민호 의사');
     await t.tapAt(const Offset(20, 100));
     await t.pumpAndSettle();
-    await tap('강정민 의사');
+    await tap('한진수 의사');
     await tap('선택');
-    expect(find.text('강정민 의사'), findsOneWidget);
+    expect(find.text('한진수 의사'), findsOneWidget);
     expect(find.text('두드러기가 있습니다.'), findsOneWidget);
     await tap('신청 하기');
     await tap('확인');
@@ -131,9 +140,11 @@ void main() {
     await t.pump(const Duration(seconds: 5));
     notifications.tap(Notice.consultation);
     await t.pumpAndSettle();
+    expect(find.text('서여의도의원'), findsOneWidget);
+    await tap('약국 선택하기');
     await tap('직접 선택할게요');
     await tap('다음');
-    await tap('중앙메디컬약국');
+    await tap('바름약국');
     await tap('선택');
     expect(find.text('처방전을 전송했어요.'), findsOneWidget);
   });

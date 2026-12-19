@@ -72,7 +72,7 @@ void main() {
         expect(c.dy, inInclusiveRange(top, height - bottom));
         expect(c.dx, inInclusiveRange(side, width - side));
         await t.tap(target);
-        if (text == '이민호 의사' || text == '중앙메디컬약국' || text == '선택') {
+        if (text == '이민호 의사' || text == '바름약국' || text == '선택') {
           final closing = text == '선택';
           final footer = find.byKey(const ValueKey('location-action'));
           await t.pump();
@@ -137,6 +137,11 @@ void main() {
       await t.pumpAndSettle();
       await tap('직접 선택할게요');
       await tap('다음');
+      await tap('지역');
+      await tap('동작구');
+      await t.tap(find.widgetWithText(FilledButton, '선택'));
+      await t.pumpAndSettle();
+      expect(find.text('닥터킴이비인후과'), findsNothing);
       await tap('이민호 의사');
       expect(find.byType(LocationSheet), findsOneWidget);
       await checkSheet();
@@ -150,9 +155,10 @@ void main() {
       await wait(5);
       expect(find.byType(NoticeBanner), findsOneWidget);
       await tap(Notice.consultation.message);
+      await tap('약국 선택하기');
       await tap('직접 선택할게요');
       await tap('다음');
-      await tap('중앙메디컬약국');
+      await tap('바름약국');
       await checkSheet();
       await tap('선택');
       await tap('확인');

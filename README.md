@@ -32,7 +32,7 @@ bash tool/verify_apk.sh
 
 - 전달할 파일은 `build/app/outputs/flutter-apk/app-release.apk`입니다. 여러 기기에 하나만 보낼 때는 위 명령으로 범용 APK를 만드세요. 기기 실행 후에는 한 종류의 CPU만 포함된 파일로 바뀔 수 있으니 전달 직전에 다시 빌드하고 검증합니다.
 - 검증 스크립트는 macOS 기준입니다. SDK 위치는 `ANDROID_HOME`, 빌드 도구는 `BUILD_TOOLS_VERSION`으로 지정합니다. 기본값은 각각 `~/Library/Android/sdk`, `36.0.0`입니다. 마지막에 출력되는 SHA-256을 배포 기록에 남기세요.
-- 현재 버전은 `1.0.0+5`입니다. 업데이트마다 pubspec.yaml의 + 뒤 숫자를 올리세요. 같은 앱을 덮어쓰려면 패키지 ID와 서명 키를 유지해야 합니다. 현재 release 빌드는 이 개발 환경의 **디버그 키**로 서명합니다. 장기 배포 전 전용 키를 설정하고 안전하게 백업하세요. 서명이 달라 기존 앱 삭제가 필요할 경우 로컬 데이터가 사라집니다. [Flutter 서명 설정](https://docs.flutter.dev/deployment/android#sign-the-app)
+- 현재 버전은 `1.0.0+7`입니다. 업데이트마다 pubspec.yaml의 + 뒤 숫자를 올리세요. 같은 앱을 덮어쓰려면 패키지 ID와 서명 키를 유지해야 합니다. 현재 release 빌드는 이 개발 환경의 **디버그 키**로 서명합니다. 장기 배포 전 전용 키를 설정하고 안전하게 백업하세요. 서명이 달라 기존 앱 삭제가 필요할 경우 로컬 데이터가 사라집니다. [Flutter 서명 설정](https://docs.flutter.dev/deployment/android#sign-the-app)
 
 ## 현재 Android 배포본
 
@@ -93,12 +93,14 @@ macOS에서 [tool/brand.swift](tool/brand.swift)의 `symbol`은 공통 심볼, `
 | pages/home/widgets/notice_banner.dart | 앱 내부 알림 카드 |
 | pages/consultation/consultation_page.dart | 과목·증상 입력, 의사 선택, 진료 신청 요약 |
 | pages/call/incoming_call_page.dart | 수신·응답·종료 화면과 앱 상태에 따른 통화 처리 |
+| pages/pharmacy/prescription_page.dart | 진료 알림에서 처방전 확인 및 약국 선택으로 이동 |
+| widgets/region_sheet.dart | 직접 선택 시 지역 선택 및 동작구 필터 |
 | pages/pharmacy/pharmacy_page.dart | 처방전과 약국 선택·전송 단계 |
 | pages/complete/final_page.dart | 테스트 완료 문구와 다시 시작 |
 | services/notifications.dart | 로컬 알림 권한, 문구, 표시와 탭 처리 |
 | services/consultation_audio.dart | 응답 시 assets/audio/consultation.wav 재생과 종료 |
 | services/call_vibration.dart | 수신 진동 시작과 중지 |
-| widgets/flow.dart | 공통 단계 화면, 선택 목록, 지도 시트와 선택 버튼 전환 |
+| widgets/flow.dart | 공통 단계 화면, 선택 목록, 상세 시트와 선택 버튼 전환 |
 | widgets/assets.dart | SVG 목록, icons와 images의 1·2·3배 PNG 표시 |
 | widgets/centered_label.dart | 버튼과 탭의 한 줄 텍스트 중앙 정렬 |
 | widgets/toast.dart | 미구현 기능 안내 |

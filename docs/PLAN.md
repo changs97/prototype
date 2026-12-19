@@ -16,10 +16,10 @@ fvm flutter build apk --release
 
 ## 시나리오
 
-1. 홈에서 **바로 진료 신청하기**를 누른다. 과목별 진료보기에서 과목을 누르면 증상 입력부터 시작한다. 감기/독감은 내과, 방광염은 비뇨기과, 안과는 안과로 표시한다. 증상 입력에서 뒤로 가면 홈으로 돌아간다.
-2. 과목, 증상, 추천 또는 직접 선택한 의사를 확인한 뒤 신청한다. 직접 선택 시 목록에서 행을 누르고 지도 시트에서 선택을 확정한다.
+1. 홈에서 **바로 진료 신청하기**를 누른다. 과목별 진료보기에서 과목을 누르면 증상 입력부터 시작한다. 감기/독감과 소화불량은 내과, 방광염은 비뇨기과, 안과는 안과로 표시한다. 증상 입력에서 뒤로 가면 홈으로 돌아간다.
+2. 과목·의사·약국은 미선택 상태로 시작한다. 선택하면 다음 버튼이 활성화된다. 지역 → 동작구 → 선택으로 8곳 중 5곳만 볼 수 있다. 직접 선택 시 목록에서 행을 누르고 상세 시트에서 선택을 확정한다.
 3. 신청 완료에서 **확인**을 누르면 홈으로 돌아오고 3초 뒤 모의 전화가 뜬다. **응답**을 누르면 WAV가 한 번 재생된다. 다른 통화 버튼은 안내만 표시한다.
-4. 재생 완료 후 홈으로 돌아온다. 5초 뒤 앱 안의 처방전 카드와 OS 로컬 알림을 함께 요청한다. 어느 쪽을 눌러도 약국 선택이 한 번 열린다. 약국 선택에서 돌아오면 앱 카드가 복구된다.
+4. 재생 완료 후 홈으로 돌아온다. 5초 뒤 앱 안의 처방전 카드와 OS 로컬 알림을 함께 요청한다. 처방전 확인에서 약국 선택하기를 누른다. 추천은 중앙내과의원 민소희, 직접 선택은 해당 병원과 의사를 표시한다. 뒤로 가면 처방전, 다시 뒤로 가면 홈 카드가 복구된다.
 5. 추천 또는 직접 선택 경로로 처방전을 전송하고 **확인**을 누른다. 홈에서 5초 후 조제 완료 카드와 OS 알림이 뜬다.
 6. 알림을 누르고 최종 완료에서 **다시 시작**을 누른다. 이 버튼은 반복 테스트를 위해 원본에 추가했다. 이전 입력과 화면을 쌓지 않고 홈 맨 위로 돌아간다.
 
@@ -39,7 +39,7 @@ fvm flutter build apk --release
 
 ## 홈 정렬 수정
 
-[home_cards.dart](../lib/pages/home/widgets/home_cards.dart)의 ConsultationButton은 125×36, 내부 여백은 좌우 12와 상하 8이다. HospitalTab은 높이 32에 좌우 10, 상하 4를 적용한다. 글자 크기가 커져도 CenteredLabel이 여백 안에서 한 줄로 유지한다. 실제 폰트로 탭과 버튼의 중심과 여백을 검사하는 테스트는 [home_alignment_test.dart](../test/home_alignment_test.dart)에 있다.
+[home_cards.dart](../lib/pages/home/widgets/home_cards.dart)의 ConsultationButton은 139×40, 내부 여백은 좌우 12와 상하 8이다. HospitalTab은 높이 32에 좌우 10, 상하 4를 적용한다. 글자 크기가 커져도 CenteredLabel이 여백 안에서 한 줄로 유지한다. 실제 폰트로 탭과 버튼의 중심과 여백을 검사하는 테스트는 [home_alignment_test.dart](../test/home_alignment_test.dart)에 있다.
 
 ## Flutter 렌더링 검수
 
@@ -48,10 +48,11 @@ fvm flutter build apk --release
 |신청·선택|상세·진행|확인·완료|
 |---|---|---|
 |![진료과](screens/departments.png)|![증상](screens/symptom.png)|![의사 선택](screens/choose.png)|
-|![의사 목록](screens/list.png)|![지도](screens/sheet.png)|![확인](screens/summary.png)|
+|![지역](screens/region.png)|![동작구](screens/filtered.png)|![처방전](screens/prescription.png)|
+|![의사 목록](screens/list.png)|![병원 상세](screens/sheet.png)|![확인](screens/summary.png)|
 |![신청](screens/complete.png)|![수신](screens/call.png)|![통화](screens/talking.png)|
 |![처방전 알림](screens/notice.png)|![약국 선택](screens/pharmacy.png)|![약국 목록](screens/phlist.png)|
-|![약국 지도](screens/phsheet.png)|![전송](screens/sent.png)|![조제 알림](screens/noticeph.png)|
+|![약국 상세](screens/phsheet.png)|![전송](screens/sent.png)|![조제 알림](screens/noticeph.png)|
 |![완료](screens/final.png)|||
 
 ## 검증 범위
@@ -59,7 +60,7 @@ fvm flutter build apk --release
 - 프로젝트의 FVM stable SDK로 flutter analyze, flutter test, flutter build apk --debug를 실행한다.
 - test/scenario_test.dart에서 연속 실행, 중복 탭, 작은 화면, 키보드, 진료과 8개와 알림 복구를 검사한다. test/widget_test.dart에서 헤더 스크롤, 토스트, 추천 및 직접 선택을 검사한다.
 - 네이티브 오디오 재생과 기기 알림은 테스트 대역을 사용한다. 사용자가 OS 알림을 허용하지 않아도 앱 안의 카드로 진행할 수 있다. 기기 알림은 OS에 5초 뒤로 예약한다. 앱 내 카드와 모의 전화는 앱 타이머로 동작한다.
-- 지도는 정적 이미지다. 첫 의사의 소속과 전문과목은 Figma에서 목록과 상세 문구가 달라 각각의 원문을 유지했다. 이빈후과는 원본 표기를 유지하고 완료 화면은 테스트로 수정했다.
+- 병원 8곳과 약국 5곳의 사진은 Figma에서 3배수로 내보냈다. 퀴앤코플러스와 바름약국은 전용 상세 사진을 사용하고 나머지는 목록 사진을 확대한다. 이빈후과는 원본 표기를 유지하고 완료 화면은 테스트로 수정했다.
 
 ## 수신 진동과 화면 크기 검수
 
@@ -80,4 +81,4 @@ fvm flutter build apk --release
 
 ## 하단 시트
 
-[LocationSheet](../lib/widgets/flow.dart)의 bottomGap이 시스템 안전 영역 위에 더할 여백이다. 현재 20이며 지도와 버튼 사이에는 16을 둔다. 버튼은 고정하고 윗부분만 스크롤한다. test/responsive_flow_test.dart에서 두 시트 모두 스크롤 전 버튼 위치와 시스템 영역 간격을 검사한다.
+[LocationSheet](../lib/widgets/flow.dart)의 bottomGap이 시스템 안전 영역 위에 더할 여백이다. 현재 20이며 사진과 버튼 사이에는 16을 둔다. 버튼은 고정하고 윗부분만 스크롤한다. test/responsive_flow_test.dart에서 두 시트 모두 스크롤 전 버튼 위치와 시스템 영역 간격을 검사한다.

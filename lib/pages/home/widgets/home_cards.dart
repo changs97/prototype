@@ -12,7 +12,7 @@ class ConsultationBanner extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Container(
-    height: 127,
+    height: 138,
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       color: Colors.white,
@@ -26,9 +26,9 @@ class ConsultationBanner extends StatelessWidget {
             builder: (context, bounds) {
               final scale = (bounds.maxWidth / 335).clamp(0.0, 1.0);
               return Align(
-                alignment: Alignment.bottomRight,
+                alignment: Alignment.topRight,
                 child: Padding(
-                  padding: EdgeInsets.only(right: 24 * scale),
+                  padding: EdgeInsets.only(top: 16, right: 24 * scale),
                   child: Photo('doctor', 105 * scale, 111 * scale),
                 ),
               );
@@ -52,13 +52,13 @@ class ConsultationBanner extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               SizedBox(
-                height: 17,
+                height: 24,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '간편하게 진료를 신청하세요',
-                    style: type(12, FontWeight.w400, Palette.muted),
+                    style: type(16, FontWeight.w400, Palette.muted),
                   ),
                 ),
               ),
@@ -86,8 +86,8 @@ class ConsultationButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 125,
-        height: 36,
+        width: 139,
+        height: 40,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: Palette.primary,
@@ -97,7 +97,7 @@ class ConsultationButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: CenteredLabel(
               '바로 진료 신청하기',
-              type(14, FontWeight.w600, Colors.white).copyWith(height: 20 / 14),
+              type(16, FontWeight.w600, Colors.white).copyWith(height: 1.5),
             ),
           ),
         ),
@@ -252,7 +252,7 @@ class HospitalSection extends StatelessWidget {
 /// 비선택 탭에서도 1px 테두리가 텍스트의 내부 여백에 더해지지 않게 한다.
 class HospitalTab extends StatelessWidget {
   const HospitalTab({super.key, required this.index, required this.selected});
-  static const widths = <double>[80, 61, 48, 61, 48, 75];
+  static const widths = <double>[80, 61, 48, 61, 48, 75, 61];
   final int index;
   final bool selected;
   @override
@@ -276,7 +276,7 @@ class HospitalTab extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             child: CenteredLabel(
-              categories[index].name,
+              index == 2 ? '내과' : categories[index].name,
               type(
                 16,
                 selected ? FontWeight.w600 : FontWeight.w500,
@@ -314,7 +314,7 @@ class HospitalCard extends StatelessWidget {
       ),
       Text(
         hospitals[index].$2,
-        style: type(12, FontWeight.w400, Palette.muted),
+        style: type(16, FontWeight.w400, Palette.muted),
       ),
     ],
   );

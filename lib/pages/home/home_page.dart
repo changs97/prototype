@@ -11,7 +11,7 @@ import '../../widgets/toast.dart';
 import '../call/incoming_call_page.dart';
 import '../complete/final_page.dart';
 import '../consultation/consultation_page.dart';
-import '../pharmacy/pharmacy_page.dart';
+import '../pharmacy/prescription_page.dart';
 import 'widgets/home_cards.dart';
 import 'widgets/notice_banner.dart';
 
@@ -91,7 +91,12 @@ class _HomePageState extends State<HomePage> {
     await initialization;
     if (!mounted) return;
     // 신청 화면의 확인 버튼만 true를 반환한다. 뒤로 가기로 취소하면 전화가 오지 않는다.
-    final confirmed = await push(ConsultationPage(initial: initial));
+    final confirmed = await push(
+      ConsultationPage(
+        initial: initial,
+        onDoctor: (index) => notifications.doctor = index,
+      ),
+    );
     if (!mounted) return;
     if (!confirmed) {
       busy = false;
@@ -166,7 +171,7 @@ class _HomePageState extends State<HomePage> {
       });
       return;
     }
-    final sent = await push(const PharmacyPage());
+    final sent = await push(PrescriptionPage(doctor: notifications.doctor));
     if (!mounted) return;
     if (sent) {
       notifyAfterDelay(Notice.pharmacy);

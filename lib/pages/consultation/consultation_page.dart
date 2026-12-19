@@ -7,7 +7,8 @@ import '../../widgets/flow.dart';
 
 /// 입력값은 신청을 마칠 때까지 이 페이지에서만 보관한다.
 class ConsultationPage extends StatefulWidget {
-  const ConsultationPage({super.key, this.initial});
+  const ConsultationPage({super.key, this.initial, this.onDoctor});
+  final ValueChanged<int>? onDoctor;
   final Department? initial;
   @override
   State<ConsultationPage> createState() => _ConsultationPageState();
@@ -19,9 +20,9 @@ class _ConsultationPageState extends State<ConsultationPage> {
   // 홈에서 과목을 정한 경우 증상 입력이 첫 화면이며 뒤로 가면 홈으로 돌아간다.
   late final int firstStep = widget.initial == null ? 0 : 1;
   late int step = firstStep;
-  late Department department = widget.initial ?? departments.first;
+  late Department? department = widget.initial;
   final symptoms = TextEditingController();
-  bool direct = false;
+  bool? direct;
   int doctor = 0;
   @override
   void dispose() {
@@ -32,10 +33,11 @@ class _ConsultationPageState extends State<ConsultationPage> {
   Future<void> next() async {
     FocusScope.of(context).unfocus();
     if (step == 4) {
+      widget.onDoctor?.call(direct == true ? doctor : recommendedDoctor);
       Navigator.pop(context, true);
       return;
     }
-    if (step == 2 && direct) {
+    if (step == 2 && direct == true) {
       final index = await Navigator.push<int>(
         context,
         MaterialPageRoute(
@@ -88,7 +90,9 @@ class _ConsultationPageState extends State<ConsultationPage> {
         // 시안의 마지막 진행 막대도 폭 357에서 멈춘다.
         progress: const [94, 188, 282, 357][step] / 375,
         label: step == 3 ? '신청 하기' : '다음',
-        next: next,
+        next: (step == 0 && department == null) || (step == 2 && direct == null)
+            ? null
+            : next,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: step == 0 ? 12 : 20,
@@ -130,21 +134,21 @@ class _ConsultationPageState extends State<ConsultationPage> {
             if (step == 2) ...[
               ChoiceTile(
                 (name: '추천 의사에게 받을게요', icon: 'recommend'),
-                !direct,
+                direct == false,
                 () => setState(() => direct = false),
               ),
               ChoiceTile(
                 (name: '직접 선택할게요', icon: 'choose'),
-                direct,
+                direct == true,
                 () => setState(() => direct = true),
               ),
             ],
             if (step == 3)
               ConsultationSummary(
-                department: department,
-                doctorIcon: direct ? "choose" : "recommend",
+                department: department!,
+                doctorIcon: direct == true ? "choose" : "recommend",
                 symptoms: symptoms,
-                doctor: direct ? doctors[doctor].$1 : '추천 의사에게 받을게요',
+                doctor: direct == true ? doctors[doctor].$1 : '추천 의사에게 받을게요',
               ),
           ],
         ),
